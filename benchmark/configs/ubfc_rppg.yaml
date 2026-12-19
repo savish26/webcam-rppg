@@ -1,0 +1,26 @@
+experiment_name: ubfc_baseline
+dataset: UBFC-rPPG
+enabled: true
+data_root: benchmark/data/UBFC-rPPG/DATASET_2
+split: tuning
+window_sec: 20
+roi_mode: static_3roi
+use_skin_mask: false
+use_quality_gate: false
+min_roi_snr_db: -1.0
+quality_gate:
+  max_pitch_deg: 28.0
+skin_mask:
+  adaptive: true
+  cr: [133, 173]
+  cb: [77, 127]
+  min_pixels: 40
+algorithms: [GREEN, CHROM, POS, OMIT, LGI]
+# All sessions for one person share their numeric subject ID.
+subjects:
+  tuning: [1, 3, 4, 5, 8, 9, 10, 11]
+  test: remaining
+INFERENCE:
+  EVALUATION_METHOD: FFT
+  EVALUATION_WINDOW:
+    USE_SMALLER_WINDOW: true

@@ -1,0 +1,29 @@
+{
+  "filename": "random.onnx",
+  "bytes": 233,
+  "sha256": "de8488e898111694e810a5ed1e54cf1005c5be52ef245ec9798dd3088379dba6",
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "onnx": "1.20.0",
+    "onnxruntime": "1.23.2",
+    "opset": 17
+  },
+  "input": {
+    "name": "frames",
+    "shape": [
+      180,
+      3,
+      72,
+      72
+    ],
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "diff",
+    "shape": [
+      180,
+      1
+    ],
+    "dtype": "float32"
+  }
+}

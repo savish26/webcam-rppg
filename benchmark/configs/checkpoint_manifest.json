@@ -1,0 +1,47 @@
+[
+  {
+    "name": "EfficientPhys",
+    "training_dataset": "PURE",
+    "validation_dataset": "PURE",
+    "repo_commit": "b7500b848f84ad7f86e277b4612563b69f4f88f9",
+    "source_url": "https://raw.githubusercontent.com/ubicomplab/rPPG-Toolbox/b7500b848f84ad7f86e277b4612563b69f4f88f9/final_model_release/PURE_EfficientPhys.pth",
+    "filename": "PURE_EfficientPhys.pth",
+    "sha256": "e65a962e07bcac32a668e6acb9f8ed43cdb1b01cfb97262654dc5b55c0cf3a49",
+    "bytes": 8659174,
+    "model_source": "neural_methods/model/EfficientPhys.py",
+    "source_sha256": "384b01b5c99d6d280b5ddb9e2358631f89747e40e3181b6a174e26d6e74798c9",
+    "training_config": "configs/train_configs/PURE_PURE_UBFC-rPPG_EFFICIENTPHYS.yaml",
+    "inference_config": "configs/infer_configs/PURE_UBFC-rPPG_EFFICIENTPHYS.yaml",
+    "chunk": 180,
+    "frame_depth": 10,
+    "input_size": 72,
+    "output": "DiffNormalized",
+    "reconstruction": "cumsum",
+    "input_channels": [
+      "Standardized"
+    ]
+  },
+  {
+    "name": "TS-CAN",
+    "training_dataset": "PURE",
+    "validation_dataset": "PURE",
+    "repo_commit": "b7500b848f84ad7f86e277b4612563b69f4f88f9",
+    "source_url": "https://raw.githubusercontent.com/ubicomplab/rPPG-Toolbox/b7500b848f84ad7f86e277b4612563b69f4f88f9/final_model_release/PURE_TSCAN.pth",
+    "filename": "PURE_TSCAN.pth",
+    "sha256": "ba02d9c5866779d57923bfe0d6bf0b1652b4de5443193185ac0b74a492a1ae87",
+    "bytes": 8922589,
+    "model_source": "neural_methods/model/TS_CAN.py",
+    "source_sha256": "987b7e39be59016b136fc71c146b5a71ba1b22d28695fb1cfe6a7307f6dd5ce1",
+    "training_config": "configs/train_configs/PURE_PURE_UBFC-rPPG_TSCAN_BASIC.yaml",
+    "inference_config": "configs/infer_configs/PURE_UBFC-rPPG_TSCAN_BASIC.yaml",
+    "chunk": 180,
+    "frame_depth": 10,
+    "input_size": 72,
+    "output": "DiffNormalized",
+    "reconstruction": "cumsum",
+    "input_channels": [
+      "DiffNormalized",
+      "Standardized"
+    ]
+  }
+]

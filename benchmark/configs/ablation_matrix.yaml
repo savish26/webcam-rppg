@@ -1,0 +1,32 @@
+# Phase 4 is locked to the original tuning IDs. No automatic cross-dataset runs.
+dataset: UBFC-rPPG
+split: tuning
+transforms:
+  clean: {kind: clean}
+  evm: {kind: evm, alpha: 10, level: 3}
+  dim: {kind: low_light, gain: 0.45}
+  mjpeg: {kind: mjpeg, quality: 15}
+prior_gate: {max_pitch_deg: 20.0, min_roi_snr_db: 0.0}
+defaults:
+  algorithms: &all [GREEN, CHROM, POS, OMIT, LGI]
+  window_sec: 20
+  roi_mode: dynamic_snr_weighted
+  use_skin_mask: true
+  gate: disabled
+  transform: clean
+cases:
+  baseline: {}
+  forehead_raw: {algorithms: &roi [POS, CHROM, OMIT], roi_mode: single, use_skin_mask: false}
+  forehead_mask: {algorithms: *roi, roi_mode: single}
+  static_raw: {algorithms: *roi, roi_mode: static_3roi, use_skin_mask: false}
+  static_mask: {algorithms: *roi, roi_mode: static_3roi}
+  dynamic_raw: {algorithms: *roi, use_skin_mask: false}
+  gate_before: {gate: prior}
+  gate_after: {gate: calibrated}
+  short: {window_sec: 10}
+  evm: {algorithms: [GREEN, POS], transform: evm}
+  dim: {algorithms: *all, transform: dim}
+  mjpeg: {algorithms: *all, transform: mjpeg}
+strata:
+  PURE: [motion]
+  MMPD: [motion, lighting, skin_tone]

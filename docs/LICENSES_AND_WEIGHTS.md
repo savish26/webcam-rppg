@@ -1,0 +1,33 @@
+# Source license and local assets
+
+The [MIT license](../LICENSE) applies to the original code and documentation in this repository. Dependencies, the upstream evaluator, datasets and models retain their own terms. This repository distributes no third-party source trees, pretrained models, dataset recordings, participant traces or packaged applications. The source release confers no permission to redistribute external assets.
+
+The live app uses NumPy, SciPy, OpenCV and MediaPipe. The desktop adds PySide6 Essentials, and the optional recorded-scan backend uses ONNX Runtime. Install these packages separately from their respective distributions. Google's Face Landmarker task is a separate download. Review the [MediaPipe model information](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) and its applicable terms before use.
+
+## Toolbox and the research checkpoint
+
+The checkout is pinned to [ubicomplab/rPPG-Toolbox b7500b8](https://github.com/ubicomplab/rPPG-Toolbox/tree/b7500b848f84ad7f86e277b4612563b69f4f88f9). Read the complete [Responsible Artificial Intelligence Source Code License v1.1, 20 November 2022](https://github.com/ubicomplab/rPPG-Toolbox/blob/b7500b848f84ad7f86e277b4612563b69f4f88f9/LICENSE) before use. The local copy is in `benchmark/vendor/rPPG-Toolbox/LICENSE`. The conditional copyright grant covers reproduction, modification and distribution. Any permitted distribution of covered software must include the full license. Pass on the Section 3.2 use restrictions with notice, enforceable terms and downstream compliance.
+
+Restrictions include protected-attribute or identity surveillance, unlabeled realistic generated media, insurance or claims decision-making, diagnosis without human oversight and criminality prediction, including use of physiological data. See the license for precise scope, accessibility provisions, termination remedies, warranty disclaimers, liability limitations and additional warranty obligations. This research prototype is for consenting participants and carries no clinical authorization.
+
+The [release README](https://github.com/ubicomplab/rPPG-Toolbox/blob/b7500b848f84ad7f86e277b4612563b69f4f88f9/README.md), [training config](https://github.com/ubicomplab/rPPG-Toolbox/blob/b7500b848f84ad7f86e277b4612563b69f4f88f9/configs/train_configs/PURE_PURE_UBFC-rPPG_EFFICIENTPHYS.yaml) and [inference config](https://github.com/ubicomplab/rPPG-Toolbox/blob/b7500b848f84ad7f86e277b4612563b69f4f88f9/configs/infer_configs/PURE_UBFC-rPPG_EFFICIENTPHYS.yaml) establish PURE training and validation and UBFC testing. The [checkpoint manifest](../benchmark/configs/checkpoint_manifest.json) binds `PURE_EfficientPhys.pth` to that release and SHA-256 `e65a962e07bcac32a668e6acb9f8ed43cdb1b01cfb97262654dc5b55c0cf3a49`. Credit Liu et al., EfficientPhys (WACV 2023), Liu et al., rPPG-Toolbox (NeurIPS 2023), and Stricker, Müller and Gross, PURE (RO-MAN 2014).
+
+## PURE and derivative controls
+
+[TU Ilmenau's PURE access notice](https://www.tu-ilmenau.de/en/university/departments/department-of-computer-science-and-automation/profile/institutes-and-groups/institute-of-computer-and-systems-engineering/group-for-neuroinformatics-and-cognitive-robotics/data-sets-code/pulse-rate-detection-dataset-pure) limits requests to academic institutions and excludes companies for licensing reasons. Retain and follow the actual dataset agreement. The public notice alone does not determine all downstream model rights. No separate grant for commercial checkpoint redistribution was identified in the pinned documentation.
+
+**Project policy requires academic, non-commercial research use only** for PURE, the local checkpoint and all its derivatives. The exported FP32 graph, temporary quantized models and any final INT8 graph inherit exactly the same restrictions here. Never commit, bundle, upload, publish or commercially distribute these weights. Converting formats or quantizing does not relax the policy. The Project Owner must obtain final legal sign-off before any Phase 7 public distribution, including verification of dataset, checkpoint, derivative and software terms and written permissions if required.
+
+## Local acquisition and handling
+
+- Manually obtain authorized source files and place the checkpoint in `benchmark/models/`. Export only on the user's machine. The app and scripts do not automatically download model weights. The separately licensed MediaPipe Face Landmarker asset also requires manual placement in `app/models/face_landmarker.task`.
+- Keep real ONNX graphs under ignored `app/models/`. Temporary calibration graphs live in an ignored temporary directory and are removed at the end of the run. Keep all videos and face crops private and local.
+- The only tracked ONNX test asset is a small deterministic random projection generated without access to the checkpoint. It exercises the tensor interface and has no physiological validity. No PURE data or weights enter this fixture.
+
+## Phase 5B.1 provenance and integrity
+
+The project treats the upstream source and checkpoint rights separately. Toolbox code is subject to the pinned Responsible AI Source Code License v1.1. The PURE-trained checkpoint and derived ONNX graph remain local, academic and non-commercial under the project policy above. Only the Project Owner can give final legal sign-off before Phase 7 public distribution.
+
+The app preprocessing is an **independent reimplementation from the published equations** with project-specific tracking, resampling and Welch analysis. We reviewed the pinned source for interoperability. Comparing all Python files in `app/core` at `ce8d31b` against the local Toolbox Python tree at `b7500b8` found shared imports, Python syntax and boilerplate such as `self.config = config`. No copied application algorithm, comment or distinctive internal identifier was identified. Generic names such as timestamps and landmarks overlap. The crop geometry intentionally follows our own `benchmark/phase5/tracks.py`. The offline export uses the original upstream learned layers and identifiers. The graph is a derivative and is excluded from the app source audit. A textual comparison cannot establish the history of every line.
+
+The adjacent `.onnx.json` sidecar checks **integrity** against accidental damage or corruption. It cannot establish **authenticity** against a party able to replace both files. Use only local exports from a trusted checkpoint. The Phase 6A desktop requests explicit first-load confirmation for each verified SHA-256 and checks the approved hash again on the bytes used to initialize the CPU session. Confirmation does not grant redistribution rights. See the [desktop trust procedure](phase6a.md).

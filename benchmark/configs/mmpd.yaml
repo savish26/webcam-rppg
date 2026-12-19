@@ -1,0 +1,25 @@
+experiment_name: mmpd_diversity
+dataset: MMPD
+enabled: false
+data_root: benchmark/data/MMPD
+split: tuning
+allow_nominal_fps: true  # Only paired, untimed MMPD, behind --enable-mmpd.
+window_sec: 20
+roi_mode: static_3roi
+use_skin_mask: false
+use_quality_gate: false
+min_roi_snr_db: 0.0
+skin_mask:
+  adaptive: true
+  cr: [133, 173]
+  cb: [77, 127]
+  min_pixels: 40
+algorithms: [GREEN, CHROM, POS, OMIT, LGI]
+# All sessions for one person share their numeric subject ID.
+subjects:
+  tuning: [1, 2, 3, 4, 5, 6]
+  test: remaining
+INFERENCE:
+  EVALUATION_METHOD: FFT
+  EVALUATION_WINDOW:
+    USE_SMALLER_WINDOW: true

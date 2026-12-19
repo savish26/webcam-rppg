@@ -1,0 +1,18 @@
+{
+  "dataset": "UBFC-rPPG tuning only",
+  "durations_s": [
+    20,
+    10
+  ],
+  "four_method_subject_mae_gap_max_bpm": 1,
+  "per_method_pooled_20s_mae_gap_max_bpm": 1,
+  "per_method_10s": "report individual differences as exceptions",
+  "row1_median_absolute_difference_max_bpm": 1,
+  "row1_outlier_max_fraction": 0.1,
+  "row1_outlier_scope": "each duration separately, one pair per unique complete subject window",
+  "row1_outlier_threshold_bpm": 3.5,
+  "row1_outlier_comparison": "strictly greater; also report exact two native bins at each duration",
+  "require_all_outliers_explained": true,
+  "require_exact_matched_peak_equality": true,
+  "timing": "Initial absolute gaps and largest differences had been inspected before the Architect proposed 10%. Limit accepted unchanged before matched-settings and two-peak analysis."
+}

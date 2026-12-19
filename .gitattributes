@@ -1,0 +1,9 @@
+* text=auto
+*.py text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.md text eol=lf
+benchmark/configs/*.json text eol=lf
+app/tests/fixtures/*.onnx.json text eol=lf
+*.onnx binary
+*.png binary

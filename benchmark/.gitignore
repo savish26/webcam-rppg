@@ -1,0 +1,7 @@
+/vendor/
+/data/
+/.venv/
+/tests/mock_ubfc/subject*/
+/tests/mock_ubfc/synthetic.json
+/.mplconfig/
+/models/
