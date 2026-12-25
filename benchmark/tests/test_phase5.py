@@ -64,6 +64,29 @@ def test_chunk_join_before_reconstruction(length):
     np.testing.assert_array_equal(wave, np.cumsum(raw))
 
 
+@pytest.mark.parametrize("kind", ["uint8", "float32", "constant"])
+def test_window_preprocessing_matches_reference_and_preserves_crops(kind):
+    rng = np.random.default_rng(601)
+    frames = rng.integers(0, 256, (181, 8, 8, 3), dtype=np.uint8)
+    if kind == "float32":
+        frames = frames.astype(np.float32) / 255
+    if kind == "constant":
+        frames.fill(0)
+    original = frames.copy()
+    rgb = np.asarray(frames, dtype=np.float32)
+    appearance = (rgb - rgb.mean()) / max(float(rgb.std()), 1e-7)
+    delta = np.diff(rgb, axis=0) / (rgb[1:] + rgb[:-1] + 1e-7)
+    delta /= max(float(delta.std()), 1e-7)
+    motion = np.pad(delta, ((0, 1), (0, 0), (0, 0), (0, 0)))
+    expected = np.concatenate((motion, appearance), axis=-1)
+    for name, reference in (("TS-CAN", expected), ("EfficientPhys", appearance)):
+        result = models.prepare(name, frames)
+        assert result.dtype == reference.dtype and result.shape == reference.shape
+        assert result.tobytes() == reference.tobytes()
+        assert not np.shares_memory(result, frames)
+        np.testing.assert_array_equal(frames, original)
+
+
 def test_preprocessing_and_in_window_repair():
     x = np.arange(48).reshape(4, 2, 2, 3)
     out = models.prepare("TS-CAN", x)
