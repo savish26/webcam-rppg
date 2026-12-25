@@ -34,6 +34,15 @@ class Fusion:
     snr_db: dict[str, float]
     weights: dict[str, float]
     fallback: bool = False
+    single_score: tuple[np.ndarray, float, float] | None = None
+
+    def score(self):
+        """Only a single selected region already has the exact final waveform and spectrum."""
+        if self.single_score is not None:
+            return self.single_score
+        wave = dsp.bandpass(self.pulse)
+        bpm, snr = dsp.estimate_bpm_snr(wave)
+        return wave, bpm, snr
 
 
 def fuse_rois(
@@ -62,33 +71,36 @@ def fuse_rois(
     if next(iter(sizes)) < max(28, int(1.6 * dsp.FS)):
         raise dsp.NoSignalError("ROI window too short for spectral comparison", code="short_window")
 
-    strengths, pulses, filtered = {}, {}, {}
+    strengths, pulses, filtered, bpms = {}, {}, {}, {}
     candidate = None
     failure = None
     for name, rgb in traces.items():
         raw = extract_pulse(algorithm, rgb)
         band = dsp.bandpass(raw)
         try:
-            _, snr = dsp.estimate_bpm_snr(band)
+            bpm, snr = dsp.estimate_bpm_snr(band)
         except dsp.NoSignalError as exc:
             failure = exc
             continue
         strengths[name] = snr
         if candidate is None or snr > strengths[candidate[0]]:
-            candidate = (name, raw)
+            candidate = (name, raw, band, bpm)
         if snr >= min_roi_snr_db:
             pulses[name] = raw
             filtered[name] = band
+            bpms[name] = bpm
     if not pulses and candidate is not None and not use_quality_gate:
-        name, raw = candidate
-        return Fusion(raw, strengths, {name: 1.0}, fallback=True)
+        name, raw, band, bpm = candidate
+        score = (band, bpm, strengths[name])
+        return Fusion(raw, strengths, {name: 1.0}, fallback=True, single_score=score)
     if not strengths and failure is not None:
         raise failure
     if not pulses:
         raise LowSNR(strengths)
     best = max(pulses, key=strengths.get)
     if roi_mode == "single" or len(pulses) == 1:
-        return Fusion(pulses[best], strengths, {best: 1.0})
+        score = (filtered[best], bpms[best], strengths[best])
+        return Fusion(pulses[best], strengths, {best: 1.0}, single_score=score)
 
     # Subtract the maximum dB before exponentiation for numerical stability.
     top = strengths[best]

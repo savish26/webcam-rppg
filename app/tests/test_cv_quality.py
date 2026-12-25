@@ -187,6 +187,37 @@ def test_ablation_modes_rejection_and_linear_power_weights():
         fuse_rois(data, min_roi_snr_db=1000)
 
 
+@pytest.mark.parametrize(
+    ("mode", "regions", "threshold", "gate", "expected_calls"),
+    [
+        ("dynamic_snr_weighted", 1, 0, True, 1),  # Desktop pooled track
+        ("dynamic_snr_weighted", 3, -100, True, 4),  # Score the new fused signal
+        ("dynamic_snr_weighted", 3, 1000, False, 3),  # Below-threshold fallback
+        ("single", 3, -100, True, 3),
+        ("static_3roi", 3, 0, True, 1),
+    ],
+)
+def test_live_scores_each_distinct_signal_once(
+    monkeypatch, mode, regions, threshold, gate, expected_calls
+):
+    bandpass = Mock(wraps=dsp.bandpass)
+    estimate = Mock(wraps=dsp.estimate_bpm_snr)
+    monkeypatch.setattr(dsp, "bandpass", bandpass)
+    monkeypatch.setattr(dsp, "estimate_bpm_snr", estimate)
+    pipeline = PulsePipeline(roi_mode=mode, min_roi_snr_db=threshold, use_quality_gate=gate)
+    streams = dict(list(contaminated(72).items())[:regions])
+    for i in range(151):
+        pipeline.update_regions(i / 30, {k: v[i] for k, v in streams.items()})
+    assert bandpass.call_count == estimate.call_count == expected_calls
+    result = pipeline.latest
+    fusion = fuse_rois(
+        pipeline._uniform_traces(), "POS", mode, threshold, use_quality_gate=gate
+    )
+    wave = dsp.bandpass(fusion.pulse)
+    np.testing.assert_array_equal(result.waveform, wave)
+    assert (result.bpm, result.snr_db) == dsp.estimate_bpm_snr(wave)
+
+
 def test_live_trace_rejection_holds_briefly_and_discards_stale_state():
     p = PulsePipeline(roi_mode="dynamic_snr_weighted")
     data = contaminated(72)
