@@ -23,6 +23,19 @@ def engine():
     return api
 
 
+@pytest.mark.parametrize("constant", [False, True])
+def test_prepare_preserves_float_crops_and_tensor_bytes(constant):
+    crops = np.random.default_rng(90).random((12, 72, 72, 3), dtype=np.float32)
+    if constant:
+        crops.fill(0.25)
+    original = crops.copy()
+    expected = ((crops - crops.mean()) / max(float(crops.std()), 1e-7)).transpose(0, 3, 1, 2)
+    prepared = scan.prepare(crops)
+    np.testing.assert_array_equal(crops, original)
+    assert prepared.flags.c_contiguous and not np.shares_memory(prepared, crops)
+    assert prepared.tobytes() == expected.tobytes()
+
+
 def test_native_frame_order_and_single_waveform_resample():
     rgb = np.random.default_rng(572).integers(0, 256, (250, 72, 72, 3), dtype=np.uint8)
     seen = np.ones(250, bool)

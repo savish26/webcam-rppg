@@ -131,8 +131,12 @@ def native_faces(crops, seen, t, max_frame_gap_sec=0.5):
 
 def prepare(crops):
     """Fit one scalar mean and SD over all channels and frames of the complete window."""
-    x = np.asarray(crops, np.float32)
-    x = (x - x.mean()) / max(float(x.std()), 1e-7)
+    # Own the buffer even for float32 inputs. Finish the SD reduction before
+    # centering so its scratch space never overlaps another clip-sized temporary.
+    x = np.array(crops, dtype=np.float32, copy=True)
+    scale = max(float(x.std()), 1e-7)
+    x -= x.mean()
+    x /= scale
     return np.ascontiguousarray(x.transpose(0, 3, 1, 2))
 
 
