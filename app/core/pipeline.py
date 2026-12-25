@@ -159,8 +159,7 @@ class PulsePipeline:
                 use_quality_gate=self.use_quality_gate,
             )
             self.roi_snr_db = fusion.snr_db
-            waveform = dsp.bandpass(fusion.pulse)
-            bpm, snr = dsp.estimate_bpm_snr(waveform)
+            waveform, bpm, snr = fusion.score()
         except dsp.NoSignalError as exc:
             if isinstance(exc, LowSNR):
                 self.roi_snr_db = exc.snr_db
