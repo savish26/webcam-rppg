@@ -58,8 +58,7 @@ def extract_chrom(rgb, fs, low_hz, high_hz):
     axes = np.stack((3 * r - 2 * g, 1.5 * r + g - 1.5 * b))
     # CHROM filters both axes before estimating alpha. The common DSP stage
     # separately applies the requested fourth-order filter to the merged pulse.
-    sos = signal.butter(3, (low_hz, high_hz), btype="bandpass", fs=fs, output="sos")
-    x, y = signal.sosfiltfilt(sos, axes, axis=-1, padlen=min(21, length - 1))
+    x, y = dsp.filter_band(axes, 3, fs, low_hz, high_hz, padlen=min(21, length - 1))
     pulse = (x - _ratio(x, y) * y) * signal.windows.hann(length, sym=False)
     return _overlap_add(pulse, hop)[hop : hop + len(samples)]
 

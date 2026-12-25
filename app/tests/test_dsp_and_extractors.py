@@ -111,6 +111,28 @@ def test_bandpass_suppresses_drift_and_out_of_band_motion():
     np.testing.assert_allclose(filtered[90:-90], target[90:-90], atol=0.025)
 
 
+def test_filter_design_cache_separates_settings_and_reuses_only_coefficients():
+    dsp._bandpass_sos.cache_clear()
+    settings = [
+        (4, 30, 0.7, 3.0),
+        (3, 30, 0.7, 3.0),
+        (4, 25, 0.7, 3.0),
+        (4, 30, 0.9, 3.0),
+        (4, 30, 0.7, 2.5),
+    ]
+    rng = np.random.default_rng(123)
+    for order, fs, low, high in settings:
+        sos = signal.butter(order, (low, high), btype="bandpass", fs=fs, output="sos")
+        for padlen in (None, 21):
+            x = rng.normal(size=(2, 300))
+            expected = signal.sosfiltfilt(sos, x, padlen=padlen)
+            actual = dsp.filter_band(x, order, fs, low, high, padlen=padlen)
+            np.testing.assert_array_equal(actual, expected)
+    info = dsp._bandpass_sos.cache_info()
+    assert info.hits == info.misses == len(settings)
+    assert info.maxsize == 16
+
+
 def test_welch_peak_band_and_noise_definition(monkeypatch):
     def fixture_welch(x, **kwargs):
         assert kwargs["nfft"] == 4096
