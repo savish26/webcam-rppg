@@ -1,5 +1,7 @@
 """Time alignment and spectral estimation for the live rPPG pipeline."""
 
+from functools import lru_cache
+
 import numpy as np
 from scipy import signal
 
@@ -38,13 +40,24 @@ def resample_uniform(timestamps, rgb, fs=FS):
     return grid + t[-1], uniform
 
 
+@lru_cache(maxsize=16, typed=True)
+def _bandpass_sos(order, fs, low_hz, high_hz):
+    """Only the filter design is shared across windows, never samples or filter state."""
+    return signal.butter(order, (low_hz, high_hz), btype="bandpass", fs=fs, output="sos")
+
+
+def filter_band(samples, order, fs, low_hz, high_hz, *, padlen=None):
+    # Give each SciPy call a private writable set of second-order sections.
+    sos = _bandpass_sos(order, fs, low_hz, high_hz).copy()
+    return signal.sosfiltfilt(sos, samples, axis=-1, padlen=padlen)
+
+
 def bandpass(pulse, fs=FS, low_hz=LOW_HZ, high_hz=HIGH_HZ):
     """Linear detrend followed by a fourth-order zero-phase Butterworth bandpass."""
     x = np.asarray(pulse, dtype=np.float64)
     if x.ndim != 1 or x.size < 28 or not np.isfinite(x).all():
         raise ValueError("Filtering requires at least 28 finite pulse samples")
-    sos = signal.butter(4, (low_hz, high_hz), btype="bandpass", fs=fs, output="sos")
-    return signal.sosfiltfilt(sos, signal.detrend(x, type="linear"))
+    return filter_band(signal.detrend(x, type="linear"), 4, fs, low_hz, high_hz)
 
 
 def estimate_bpm_snr(pulse, fs=FS, low_hz=LOW_HZ, high_hz=HIGH_HZ):
