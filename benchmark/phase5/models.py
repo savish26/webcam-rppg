@@ -130,15 +130,29 @@ def join_raw(n, size, forward):
 
 def prepare(name, crops):
     """Toolbox channel order. Fit input statistics once to the independent window."""
-    rgb = np.asarray(crops, dtype=np.float32)
-    appearance = (rgb - rgb.mean()) / max(float(rgb.std()), 1e-7)
-    if name == "EfficientPhys":
-        return appearance
-    if name != "TS-CAN":
+    if name not in ("EfficientPhys", "TS-CAN"):
         raise ValueError("Unknown model")
-    delta = np.diff(rgb, axis=0) / (rgb[1:] + rgb[:-1] + 1e-7)
-    delta /= max(float(delta.std()), 1e-7)
-    return np.concatenate((np.pad(delta, ((0, 1), (0, 0), (0, 0), (0, 0))), appearance), axis=-1)
+    # The caller may reuse the same float32 crops across multiple model runs.
+    rgb = np.array(crops, dtype=np.float32, copy=True)
+    if name == "TS-CAN":
+        # Compute differences from the unmodified input. Leave the padded frame
+        # out of the window statistics, just as in the Toolbox reference.
+        motion = np.empty_like(rgb)
+        delta = motion[:-1]
+        np.subtract(rgb[1:], rgb[:-1], out=delta)
+        denominator = rgb[1:] + rgb[:-1]
+        denominator += 1e-7
+        delta /= denominator
+        del denominator
+        delta /= max(float(delta.std()), 1e-7)
+        motion[-1] = 0
+
+    scale = max(float(rgb.std()), 1e-7)
+    rgb -= rgb.mean()
+    rgb /= scale
+    if name == "EfficientPhys":
+        return rgb
+    return np.concatenate((motion, rgb), axis=-1)
 
 
 class Predictor:
